@@ -55,6 +55,14 @@ struct OllamaClient {
         return String(candidate[swiftRange])
     }
 
+    private static let session: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.waitsForConnectivity = true
+        configuration.timeoutIntervalForRequest = 30
+        configuration.timeoutIntervalForResource = 120
+        return URLSession(configuration: configuration)
+    }()
+
     private func chat(prompt: String, imageData: Data) async throws -> String {
         let endpoint = AppSettings.ollamaURL.appendingPathComponent("api/chat")
         var request = URLRequest(url: endpoint)
@@ -71,7 +79,7 @@ struct OllamaClient {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 600
         configuration.timeoutIntervalForResource = 900
-        let (data, response) = try await URLSession(configuration: configuration).data(for: request)
+        let (data, response) = try await Self.session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw ClientError.invalidResponse }
         guard (200..<300).contains(http.statusCode) else {
             throw ClientError.server(http.statusCode, String(data: data, encoding: .utf8) ?? "Unknown error")

@@ -47,6 +47,12 @@ final class TranslationSession: ObservableObject {
                 translation = result
                 isTranslating = false
             } catch is CancellationError {
+                guard requestID == currentID else { return }
+                isTranslating = false
+                return
+            } catch let error as URLError where error.code == .cancelled {
+                guard requestID == currentID else { return }
+                isTranslating = false
                 return
             } catch {
                 guard requestID == currentID else { return }
